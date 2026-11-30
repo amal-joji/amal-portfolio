@@ -4,37 +4,6 @@
 
 ---
 
-## ⚡ Quick Start (Run Locally)
-
-### 1. Prerequisites
-Ensure you have [Node.js](https://nodejs.org/) (v18 or higher recommended) installed.
-
-### 2. Installation
-Open your terminal in this directory and install all dependencies:
-```bash
-npm install
-```
-
-### 3. Run Development Server
-Start the local Vite development server:
-```bash
-npm run dev
-```
-Open your browser and navigate to:
-**[http://localhost:5173](http://localhost:5173)**
-
-### 4. Build for Production
-To create an optimized production build:
-```bash
-npm run build
-```
-To preview the production build locally:
-```bash
-npm run preview
-```
-
----
-
 ## 📂 Project Structure
 
 ```
