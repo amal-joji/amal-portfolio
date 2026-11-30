@@ -194,6 +194,10 @@ export default function Hero() {
                   <FileText size={14} />
                   Download Resume
                 </button>
+                <div className="sr-only">
+                  <a href={profile.resumes.sde.path}>Download Amal Joji SDE Resume (PDF)</a>
+                  <a href={profile.resumes.aiml.path}>Download Amal Joji AI/ML Resume (PDF)</a>
+                </div>
               </div>
             </div>
 

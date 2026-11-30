@@ -6,7 +6,7 @@
   <title>Amal Joji | Software Engineer &amp; AI Engineer</title>
   <meta
     name="description"
-    content="Portfolio of Amal Joji, a Computer Science undergraduate at SRM Institute of Science and Technology specializing in software engineering, artificial intelligence, machine learning, and full-stack development."
+    content="Amal Joji — Software &amp; AI Engineer (SRMIST, 9.92 CGPA). JPMC Code for Good Finalist building ML, NLP, full-stack &amp; analytics systems."
   />
   <meta name="author" content="Amal Joji" />
   <meta name="robots" content="index, follow" />
@@ -19,10 +19,11 @@
   <meta property="og:title" content="Amal Joji | Software Engineer &amp; AI Engineer" />
   <meta
     property="og:description"
-    content="Portfolio of Amal Joji — Computer Science undergraduate at SRM Institute of Science and Technology building intelligent systems, machine learning pipelines, and full-stack software products."
+    content="Amal Joji — Software &amp; AI Engineer (SRMIST, 9.92 CGPA). JPMC Code for Good Finalist building ML, NLP, full-stack &amp; analytics systems."
   />
   <meta property="og:url" content="https://amal-joji.vercel.app/" />
   <meta property="og:image" content="https://amal-joji.vercel.app/images/profile.jpg" />
+  <meta property="og:image:alt" content="Amal Joji — Software Engineer &amp; AI Engineer" />
   <meta property="og:site_name" content="Amal Joji Portfolio" />
 
   <!-- Twitter Card -->
@@ -30,40 +31,89 @@
   <meta name="twitter:title" content="Amal Joji | Software Engineer &amp; AI Engineer" />
   <meta
     name="twitter:description"
-    content="Portfolio of Amal Joji — Software Engineer &amp; AI Engineer at SRM Institute of Science and Technology."
+    content="Amal Joji — Software &amp; AI Engineer (SRMIST, 9.92 CGPA). JPMC Code for Good Finalist building ML, NLP, full-stack &amp; analytics systems."
   />
   <meta name="twitter:image" content="https://amal-joji.vercel.app/images/profile.jpg" />
 
-  <!-- Schema.org Person Structured Data -->
+  <!-- Schema.org Structured Data (Person + WebSite + Featured Projects) -->
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "Person",
-      "name": "Amal Joji",
-      "jobTitle": "Software Engineer & AI Engineer",
-      "url": "https://amal-joji.vercel.app/",
-      "image": "https://amal-joji.vercel.app/images/profile.jpg",
-      "affiliation": {
-        "@type": "CollegeOrUniversity",
-        "name": "SRM Institute of Science and Technology"
-      },
-      "sameAs": [
-        "https://github.com/amal-joji",
-        "https://in.linkedin.com/in/amaljoji"
-      ],
-      "knowsAbout": [
-        "Software Engineering",
-        "Artificial Intelligence",
-        "Machine Learning",
-        "Full-Stack Development",
-        "Data Science",
-        "Python",
-        "Java",
-        "C++",
-        "React",
-        "Spring Boot",
-        "XGBoost",
-        "Natural Language Processing"
+      "@graph": [
+        {
+          "@type": "Person",
+          "@id": "https://amal-joji.vercel.app/#person",
+          "name": "Amal Joji",
+          "jobTitle": "Software Engineer & AI Engineer",
+          "url": "https://amal-joji.vercel.app/",
+          "email": "mailto:aj1319@srmist.edu.in",
+          "image": "https://amal-joji.vercel.app/images/profile.jpg",
+          "affiliation": {
+            "@type": "CollegeOrUniversity",
+            "name": "SRM Institute of Science and Technology"
+          },
+          "sameAs": [
+            "https://github.com/amal-joji",
+            "https://in.linkedin.com/in/amaljoji"
+          ],
+          "knowsAbout": [
+            "Software Engineering",
+            "Artificial Intelligence",
+            "Machine Learning",
+            "Full-Stack Development",
+            "Data Science",
+            "Python",
+            "Java",
+            "C++",
+            "React",
+            "Spring Boot",
+            "XGBoost",
+            "Natural Language Processing"
+          ]
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://amal-joji.vercel.app/#website",
+          "name": "Amal Joji Portfolio",
+          "url": "https://amal-joji.vercel.app/",
+          "publisher": {
+            "@id": "https://amal-joji.vercel.app/#person"
+          }
+        },
+        {
+          "@type": "ItemList",
+          "name": "Selected Engineering & AI Projects",
+          "itemListElement": [
+            {
+              "@type": "CreativeWork",
+              "position": 1,
+              "name": "ParkSense AI: Parking Hotspot Detection & Congestion Prediction",
+              "url": "https://github.com/amal-joji/parksenseai",
+              "description": "Smart-city analytics platform processing 15,000+ spatio-temporal records with XGBoost, KMeans, SHAP, and Folium across 10+ urban jurisdictions."
+            },
+            {
+              "@type": "CreativeWork",
+              "position": 2,
+              "name": "Dynamic Prediction of Potential Fishing Zones",
+              "url": "https://github.com/amal-joji/PotentialFishingZones",
+              "description": "Satellite oceanographic prediction system using MODIS, CMEMS, GHRSST, Xarray, and XGBoost achieving R2 of 0.803 and RMSE of 0.030."
+            },
+            {
+              "@type": "CreativeWork",
+              "position": 3,
+              "name": "Unified News Analyzer",
+              "url": "https://github.com/amal-joji/UnifiedNewsAnalyser",
+              "description": "NLP platform combining fake news detection, sentiment analysis, and categorization using TF-IDF, Logistic Regression, BERT, and Transformers."
+            },
+            {
+              "@type": "CreativeWork",
+              "position": 4,
+              "name": "Product Metrics & A/B Testing Analytics Platform",
+              "url": "https://github.com/amal-joji/abtesting",
+              "description": "End-to-end analytics pipeline processing 50,000+ user interaction records with SQL and hypothesis testing, identifying a 6.8% retention improvement."
+            }
+          ]
+        }
       ]
     }
   </script>
@@ -86,7 +136,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
 </head>
 <body>
-  <div id="root"></div>
+  <div id="root"><!--app-html--></div>
   <script type="module" src="/src/main.jsx"></script>
 </body>
 </html>
