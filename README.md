@@ -54,17 +54,3 @@ Portfolio/
 - **Motion**: Framer Motion scroll-triggered reveals with smooth viewport entry
 
 
-## ✏️ Customizing Your Data & Placeholders
-
-All personal and technical content is isolated in `src/data/` for easy editing:
-
-| File | What to update |
-|---|---|
-| `src/data/profile.js` | Bio, graduation year, CGPA, email, and social profiles |
-| `src/data/experiences.js` | Add team project details, dates, or tech stack for Code for Good |
-| `src/data/projects.js` | Update GitHub repository URLs or add live deployment links |
-| `src/data/skills.js` | Add or re-group programming languages, libraries, and tools |
-| `src/data/achievements.js` | Add new hackathons, rankings, or certifications |
-
----
-
