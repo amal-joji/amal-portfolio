@@ -1,4 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
+'use client';
+
+import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import Image from 'next/image';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Award, ImageOff } from 'lucide-react';
@@ -6,22 +9,34 @@ import { codeForGoodExperience } from '../data/experiences';
 
 gsap.registerPlugin(ScrollTrigger);
 
+function subscribeReducedMotion(callback) {
+  const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  mediaQuery.addEventListener('change', callback);
+  return () => mediaQuery.removeEventListener('change', callback);
+}
+
+function getReducedMotionSnapshot() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function getReducedMotionServerSnapshot() {
+  return false;
+}
+
 export default function Experience() {
   const sectionRef = useRef(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const [failedImages, setFailedImages] = useState({});
-  const [reducedMotion, setReducedMotion] = useState(false);
+  const reducedMotion = useSyncExternalStore(
+    subscribeReducedMotion,
+    getReducedMotionSnapshot,
+    getReducedMotionServerSnapshot
+  );
 
   const { organization, program, badge, heading, subtitle, stages } = codeForGoodExperience;
   const activeStage = stages[activeIndex];
 
   useEffect(() => {
-    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    setReducedMotion(mediaQuery.matches);
-
-    const handleMotionChange = (e) => setReducedMotion(e.matches);
-    mediaQuery.addEventListener('change', handleMotionChange);
-
     const ctx = gsap.context(() => {
       ScrollTrigger.create({
         trigger: sectionRef.current,
@@ -40,7 +55,6 @@ export default function Experience() {
     }, sectionRef);
 
     return () => {
-      mediaQuery.removeEventListener('change', handleMotionChange);
       ctx.revert();
     };
   }, [stages.length]);
@@ -289,9 +303,12 @@ export default function Experience() {
                               </p>
                             </div>
                           ) : (
-                            <img
+                            <Image
                               src={stage.image}
                               alt={`JPMorgan Chase Code for Good — ${stage.title}`}
+                              width={1200}
+                              height={900}
+                              sizes="(max-width: 1024px) 92vw, 55vw"
                               onError={() => handleImageError(stage.id)}
                               className="max-w-full max-h-full w-auto h-auto object-contain rounded-media shadow-[0_20px_50px_rgba(0,0,0,0.65)] border border-white/10"
                             />

@@ -1,3 +1,5 @@
+'use client';
+
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Sparkles, Brain, Cpu, Network, Layers, Terminal, Rocket, Bot } from 'lucide-react';

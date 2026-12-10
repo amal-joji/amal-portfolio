@@ -1,5 +1,4 @@
 import React from 'react';
-import { motion } from 'framer-motion';
 
 // Visual 01: Satellite & Ocean Potential Fishing Zone Telemetry
 export function OceanFishingVisual() {
