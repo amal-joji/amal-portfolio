@@ -30,7 +30,7 @@ export default function Certifications() {
 
       <div className="max-w-container mx-auto">
         <SectionHeading
-          number="06 — CERTIFICATIONS"
+          number="06"
           title="KNOWLEDGE BUILT. SKILLS VALIDATED."
         />
 
