@@ -1,21 +1,44 @@
+import crypto from 'node:crypto';
 import { NextResponse } from 'next/server';
 
 const WINDOW_SECONDS = 10 * 60; // 10 minutes
 const MAX_REQUESTS = 5;
+const MAX_BODY_BYTES = 16 * 1024; // 16 KB
+const MAX_NAME_LENGTH = 100;
+const MAX_EMAIL_LENGTH = 254;
+const MAX_QUESTION_LENGTH = 5000;
+const MAX_HONEYPOT_LENGTH = 500;
+const REDIS_TIMEOUT_MS = 3000;
+const MAX_MEMORY_STORE_ENTRIES = 1000;
 
 // Best-effort fallback when distributed Redis credentials are not configured.
-// Note: In serverless environments (e.g. Vercel Functions), in-memory maps do
-// not persist across cold starts or separate instances. Set UPSTASH_REDIS_REST_URL
-// and UPSTASH_REDIS_REST_TOKEN for distributed, persistent rate limiting.
+// Limitation: In serverless runtimes (such as Vercel Functions), in-memory maps
+// are isolated per instance and cleared on cold starts. Configure
+// UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN for persistent,
+// distributed rate limiting in production.
 const memoryRateLimitStore = new Map();
 
-function checkInMemoryRateLimit(ip) {
+function pruneMemoryRateLimitStore(now) {
+  const windowMs = WINDOW_SECONDS * 1000;
+  for (const [key, entry] of memoryRateLimitStore.entries()) {
+    if (now - entry.windowStart > windowMs) {
+      memoryRateLimitStore.delete(key);
+    }
+  }
+}
+
+function checkInMemoryRateLimit(rateKey) {
   const now = Date.now();
   const windowMs = WINDOW_SECONDS * 1000;
-  const entry = memoryRateLimitStore.get(ip);
+
+  if (memoryRateLimitStore.size > MAX_MEMORY_STORE_ENTRIES) {
+    pruneMemoryRateLimitStore(now);
+  }
+
+  const entry = memoryRateLimitStore.get(rateKey);
 
   if (!entry || now - entry.windowStart > windowMs) {
-    memoryRateLimitStore.set(ip, { count: 1, windowStart: now });
+    memoryRateLimitStore.set(rateKey, { count: 1, windowStart: now });
     return false;
   }
 
@@ -27,15 +50,38 @@ function checkInMemoryRateLimit(ip) {
   return false;
 }
 
+function extractClientIp(request) {
+  const vercelForwarded = request.headers.get('x-vercel-forwarded-for');
+  const realIp = request.headers.get('x-real-ip');
+  const forwardedFor = request.headers.get('x-forwarded-for');
+
+  const rawIp =
+    vercelForwarded?.split(',')[0]?.trim() ||
+    realIp?.trim() ||
+    forwardedFor?.split(',')[0]?.trim() ||
+    'unknown';
+
+  return rawIp.slice(0, 64);
+}
+
+function buildRateLimitKey(ip) {
+  const hash = crypto
+    .createHash('sha256')
+    .update(ip)
+    .digest('hex')
+    .slice(0, 24);
+  return `ratelimit:contact:${hash}`;
+}
+
 async function isRateLimited(ip) {
+  const key = buildRateLimitKey(ip);
   const redisUrl = process.env.UPSTASH_REDIS_REST_URL;
   const redisToken = process.env.UPSTASH_REDIS_REST_TOKEN;
 
   if (!redisUrl || !redisToken) {
-    return checkInMemoryRateLimit(ip);
+    return checkInMemoryRateLimit(key);
   }
 
-  const key = `ratelimit:contact:${ip}`;
   try {
     const res = await fetch(`${redisUrl.replace(/\/$/, '')}/pipeline`, {
       method: 'POST',
@@ -47,17 +93,35 @@ async function isRateLimited(ip) {
         ['INCR', key],
         ['EXPIRE', key, WINDOW_SECONDS, 'NX'],
       ]),
+      signal: AbortSignal.timeout(REDIS_TIMEOUT_MS),
     });
 
     if (!res.ok) {
-      return checkInMemoryRateLimit(ip);
+      console.warn(
+        `[contact] Upstash rate-limit request failed with HTTP ${res.status}; falling back to in-memory limiter.`
+      );
+      return checkInMemoryRateLimit(key);
     }
 
     const results = await res.json();
-    const count = Number(results?.[0]?.result ?? 0);
+    if (!Array.isArray(results) || results[0]?.error) {
+      console.warn(
+        '[contact] Upstash rate-limit returned an unexpected payload; falling back to in-memory limiter.'
+      );
+      return checkInMemoryRateLimit(key);
+    }
+
+    const count = Number(results[0]?.result);
+    if (!Number.isFinite(count) || count <= 0) {
+      return checkInMemoryRateLimit(key);
+    }
+
     return count > MAX_REQUESTS;
   } catch {
-    return checkInMemoryRateLimit(ip);
+    console.warn(
+      '[contact] Upstash rate-limit unreachable or timed out; falling back to in-memory limiter.'
+    );
+    return checkInMemoryRateLimit(key);
   }
 }
 
@@ -70,13 +134,23 @@ function escapeHtml(str) {
     .replace(/'/g, '&#39;');
 }
 
+function hasControlChars(str) {
+  return /[\r\n\0-\x1F\x7F]/.test(str);
+}
+
 export async function POST(request) {
-  const forwardedFor = request.headers.get('x-forwarded-for');
-  const realIp = request.headers.get('x-real-ip');
-  const ip =
-    forwardedFor?.split(',')[0]?.trim() ||
-    realIp?.trim() ||
-    'unknown';
+  const contentLengthHeader = request.headers.get('content-length');
+  if (contentLengthHeader) {
+    const contentLength = Number(contentLengthHeader);
+    if (Number.isFinite(contentLength) && contentLength > MAX_BODY_BYTES) {
+      return NextResponse.json(
+        { error: 'Request payload is too large.' },
+        { status: 413 }
+      );
+    }
+  }
+
+  const ip = extractClientIp(request);
 
   if (await isRateLimited(ip)) {
     return NextResponse.json(
@@ -88,30 +162,103 @@ export async function POST(request) {
     );
   }
 
-  let body;
+  let rawBody;
   try {
-    body = await request.json();
+    rawBody = await request.text();
   } catch {
     return NextResponse.json(
-      { error: 'Invalid JSON payload' },
+      { error: 'Unable to read request payload.' },
       { status: 400 }
     );
   }
 
-  const { name, email, question, website } = body || {};
+  if (Buffer.byteLength(rawBody, 'utf8') > MAX_BODY_BYTES) {
+    return NextResponse.json(
+      { error: 'Request payload is too large.' },
+      { status: 413 }
+    );
+  }
+
+  let body;
+  try {
+    body = JSON.parse(rawBody);
+  } catch {
+    return NextResponse.json(
+      { error: 'Invalid JSON payload.' },
+      { status: 400 }
+    );
+  }
+
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return NextResponse.json(
+      { error: 'Invalid request payload.' },
+      { status: 400 }
+    );
+  }
+
+  const { name, email, question, website } = body;
+
+  if (website !== undefined && typeof website !== 'string') {
+    return NextResponse.json(
+      { error: 'Invalid request payload.' },
+      { status: 400 }
+    );
+  }
 
   // Honeypot check for spam bots
-  if (website && String(website).trim().length > 0) {
+  if (typeof website === 'string' && website.trim().length > 0) {
+    if (website.length > MAX_HONEYPOT_LENGTH) {
+      return NextResponse.json({ ok: true }, { status: 200 });
+    }
     return NextResponse.json({ ok: true }, { status: 200 });
   }
 
-  const trimmedName = (name || '').trim();
-  const trimmedEmail = (email || '').trim();
-  const trimmedQuestion = (question || '').trim();
+  if (
+    typeof name !== 'string' ||
+    typeof email !== 'string' ||
+    typeof question !== 'string'
+  ) {
+    return NextResponse.json(
+      { error: 'Name, email, and question must be valid text values.' },
+      { status: 400 }
+    );
+  }
+
+  const trimmedName = name.trim();
+  const trimmedEmail = email.trim();
+  const trimmedQuestion = question.trim();
 
   if (!trimmedName || !trimmedEmail || !trimmedQuestion) {
     return NextResponse.json(
       { error: 'All fields are required.' },
+      { status: 400 }
+    );
+  }
+
+  if (trimmedName.length > MAX_NAME_LENGTH) {
+    return NextResponse.json(
+      { error: `Name must be ${MAX_NAME_LENGTH} characters or fewer.` },
+      { status: 400 }
+    );
+  }
+
+  if (trimmedEmail.length > MAX_EMAIL_LENGTH) {
+    return NextResponse.json(
+      { error: `Email must be ${MAX_EMAIL_LENGTH} characters or fewer.` },
+      { status: 400 }
+    );
+  }
+
+  if (trimmedQuestion.length > MAX_QUESTION_LENGTH) {
+    return NextResponse.json(
+      { error: `Question must be ${MAX_QUESTION_LENGTH} characters or fewer.` },
+      { status: 400 }
+    );
+  }
+
+  if (hasControlChars(trimmedName) || hasControlChars(trimmedEmail)) {
+    return NextResponse.json(
+      { error: 'Name and email contain invalid characters.' },
       { status: 400 }
     );
   }
@@ -132,7 +279,7 @@ export async function POST(request) {
     return NextResponse.json(
       {
         error:
-          'Email delivery is not configured yet. Set RESEND_API_KEY and CONTACT_FROM_EMAIL in environment variables.',
+          'Email delivery is not configured yet on the server.',
       },
       { status: 503 }
     );
@@ -178,19 +325,22 @@ export async function POST(request) {
         text: textBody,
         html: htmlBody,
       }),
+      signal: AbortSignal.timeout(10000),
     });
 
     const data = await resendRes.json().catch(() => ({}));
 
     if (!resendRes.ok) {
+      console.error(`[contact] Email provider error (HTTP ${resendRes.status}).`);
       return NextResponse.json(
-        { error: data?.message || 'Failed to deliver email via provider.' },
+        { error: 'Failed to deliver email. Please try again later.' },
         { status: 502 }
       );
     }
 
     return NextResponse.json({ ok: true, id: data?.id }, { status: 200 });
   } catch {
+    console.error('[contact] Unexpected error communicating with email provider.');
     return NextResponse.json(
       { error: 'Internal server error while sending message.' },
       { status: 500 }
