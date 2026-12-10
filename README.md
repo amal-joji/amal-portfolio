@@ -1,4 +1,4 @@
-# AMAL JOJI — PREMIUM SOFTWARE ENGINEER & AI ENGINEER PORTFOLIO
+# AMAL JOJI — PORTFOLIO
 
 > A high-performance, dark-mode personal developer portfolio, built with React, Vite, Tailwind CSS, Framer Motion, and Lucide Icons.
 
