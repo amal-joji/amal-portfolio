@@ -179,40 +179,49 @@ export default function About() {
 
             {/* Secondary Subsection: School Education */}
             <div className="pt-6 border-t border-border/70">
-              <div className="mb-4 flex items-center gap-2">
-                <School size={14} className="text-text-muted" />
-                <span className="text-[11px] font-mono font-bold tracking-[0.2em] uppercase text-text-secondary">
+              <div className="mb-4 flex items-center gap-2.5">
+                <School size={15} className="text-accent/80" />
+                <span className="text-xs font-mono font-bold tracking-[0.2em] uppercase text-text-secondary">
                   SCHOOL EDUCATION
                 </span>
               </div>
 
-              <div className="bg-dark-800/60 border border-border rounded-card p-5 space-y-4 transition-all duration-300 hover:border-accent/40 hover:shadow-lg hover:shadow-accent/5">
-                <div>
-                  <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
-                    <p className="text-sm font-bold text-text-primary">
+              <div tabIndex={0} className="credential-card group space-y-5">
+                {/* School Header & Metadata Chips */}
+                <div className="space-y-3">
+                  <div>
+                    <h4 className="text-base md:text-lg font-bold text-text-primary leading-snug tracking-tight">
                       {profile.schoolEducation.school}
+                    </h4>
+                    <p className="text-xs font-mono text-text-muted mt-1">
+                      {profile.schoolEducation.location}
                     </p>
-                    <span className="text-[10px] font-mono font-semibold tracking-wider uppercase px-2 py-0.5 rounded-chip bg-dark-900 border border-border text-text-muted">
-                      {profile.schoolEducation.board} &bull; {profile.schoolEducation.completionYear}
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center px-2.5 py-1 rounded-chip text-[11px] font-mono font-semibold tracking-[0.16em] uppercase bg-dark-900/60 border border-border text-text-secondary">
+                      {profile.schoolEducation.board}
+                    </span>
+                    <span className="inline-flex items-center px-2.5 py-1 rounded-chip text-[11px] font-mono font-semibold tracking-[0.16em] uppercase bg-dark-900/60 border border-border text-text-secondary">
+                      {profile.schoolEducation.completionYear}
                     </span>
                   </div>
-                  <p className="text-xs font-mono text-text-muted">
-                    {profile.schoolEducation.location}
-                  </p>
                 </div>
 
-                {/* Compact Rounded Metric Cards for Class X and Class XII */}
-                <div className="grid grid-cols-2 gap-3 pt-1">
+                <div className="border-t border-border/80" />
+
+                {/* Equally Sized Class X and Class XII Score Tiles */}
+                <div className="grid grid-cols-2 gap-3.5 sm:gap-4">
                   {schoolMetrics.map((metric) => (
                     <div
                       key={metric.label}
                       tabIndex={0}
-                      className="bg-dark-900/70 border border-border rounded-inner p-3.5 transition-all duration-300 hover:border-accent/50 hover:shadow-md hover:shadow-accent/10 hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent group/sm"
+                      className="rounded-inner bg-dark-900/50 border border-border/80 p-3.5 sm:p-4 transition-all duration-300 hover:border-accent/45 hover:bg-dark-900/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent group/tile"
                     >
-                      <p className="text-[10px] font-mono font-semibold tracking-[0.18em] uppercase text-text-muted mb-1">
+                      <p className="text-[11px] font-mono font-semibold tracking-[0.2em] uppercase text-text-muted group-hover/tile:text-text-secondary transition-colors duration-300 mb-1.5">
                         {metric.label}
                       </p>
-                      <p className="text-lg font-extrabold text-text-primary group-hover/sm:text-accent-light transition-colors">
+                      <p className="credential-value text-xl sm:text-2xl font-extrabold tracking-tight text-accent transition-all duration-300">
                         {metric.value}
                       </p>
                     </div>

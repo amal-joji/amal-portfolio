@@ -1,17 +1,52 @@
 'use client';
 
 import React from 'react';
+import Image from 'next/image';
 import { motion } from 'framer-motion';
-import { UsersRound, Monitor, BookOpen, Cpu, Calendar } from 'lucide-react';
+import { UsersRound, Monitor, BookOpen, Calendar } from 'lucide-react';
 import SectionHeading from './SectionHeading';
+import { useTheme } from '../context/ThemeContext';
 import { leadershipExperiences, communityMemberships } from '../data/leadership';
 
 const iconMap = {
   users: UsersRound,
   monitor: Monitor,
   book: BookOpen,
-  cpu: Cpu,
 };
+
+const communityLogos = {
+  'IEEE Computer Society': {
+    dark: '/logos/ieee-computer-society-white.png',
+    light: '/logos/ieee-computer-society.png',
+    alt: 'IEEE Computer Society logo',
+    width: 3120,
+    height: 955,
+  },
+};
+
+function CommunityLogo({ title }) {
+  const { theme } = useTheme();
+  const logo = communityLogos[title];
+
+  if (!logo) {
+    return null;
+  }
+
+  const src = theme === 'light' ? logo.light : logo.dark;
+
+  return (
+    <div className="w-[168px] sm:w-[176px] md:w-[188px] rounded-inner bg-dark-900/75 border border-border px-4 py-3 flex items-center justify-center flex-shrink-0 transition-all duration-300 group-hover:border-cyan/35 group-hover:scale-[1.02]">
+      <Image
+        src={src}
+        alt={logo.alt}
+        width={logo.width}
+        height={logo.height}
+        sizes="(max-width: 640px) 168px, 188px"
+        className="w-full h-auto object-contain select-none"
+      />
+    </div>
+  );
+}
 
 const containerVariants = {
   hidden: {},
@@ -118,17 +153,13 @@ export default function Leadership() {
 
           <div className="grid grid-cols-1 gap-6">
             {communityMemberships.map((comm) => {
-              const Icon = iconMap[comm.icon] || Cpu;
-
               return (
                 <div
                   key={comm.id}
                   className="bg-dark-800 border border-border rounded-card p-6 md:p-8 transition-all duration-300 group hover:border-cyan/50 hover:shadow-xl hover:shadow-cyan/10 hover:-translate-y-0.5 flex flex-col md:flex-row md:items-center justify-between gap-6"
                 >
-                  <div className="flex items-start gap-4 md:gap-5">
-                    <div className="w-11 h-11 rounded-chip bg-cyan/10 border border-cyan/25 flex items-center justify-center text-cyan flex-shrink-0 group-hover:scale-105 transition-transform">
-                      <Icon size={20} />
-                    </div>
+                  <div className="flex flex-col sm:flex-row sm:items-start gap-4 md:gap-6">
+                    <CommunityLogo title={comm.title} />
 
                     <div>
                       <div className="flex flex-wrap items-center gap-2.5 mb-2">
