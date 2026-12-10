@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, Github, Linkedin, Sun, Moon } from 'lucide-react';
@@ -43,13 +45,13 @@ export default function Navbar() {
         {/* Personal Typographic Brand */}
         <a
           href="#"
-          className="text-lg md:text-xl font-bold tracking-[0.25em] text-text-primary hover:text-accent transition-colors"
+          className="text-lg md:text-xl font-bold tracking-[0.25em] whitespace-nowrap text-text-primary hover:text-accent transition-colors"
         >
           AMAL JOJI
         </a>
 
         {/* Desktop Navigation Links */}
-        <nav className="hidden md:flex items-center gap-7">
+        <nav className="hidden lg:flex items-center gap-7">
           <ul className="flex items-center gap-6">
             {navItems.map((item) => (
               <li key={item.href}>
@@ -108,7 +110,7 @@ export default function Navbar() {
         </nav>
 
         {/* Mobile Actions: Theme Toggle + Hamburger */}
-        <div className="md:hidden flex items-center gap-2">
+        <div className="lg:hidden flex items-center gap-2">
           <button
             type="button"
             onClick={toggleTheme}
@@ -132,7 +134,7 @@ export default function Navbar() {
       <AnimatePresence>
         {open && (
           <motion.div
-            className="md:hidden bg-dark-900 border-b border-border px-6 py-6"
+            className="lg:hidden bg-dark-900 border-b border-border px-6 py-6"
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}

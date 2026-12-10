@@ -1,3 +1,5 @@
+'use client';
+
 import React from 'react';
 import { motion } from 'framer-motion';
 import { UsersRound, Monitor, BookOpen, Cpu, Calendar } from 'lucide-react';

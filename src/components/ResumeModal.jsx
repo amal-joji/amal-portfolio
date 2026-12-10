@@ -1,4 +1,6 @@
-import React, { useEffect, useState } from 'react';
+'use client';
+
+import React, { useCallback, useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Download, Code2, BrainCircuit, AlertCircle, Loader2 } from 'lucide-react';
 import { profile } from '../data/profile';
@@ -9,16 +11,18 @@ export default function ResumeModal() {
   const [downloadingId, setDownloadingId] = useState(null);
   const [errorMsg, setErrorMsg] = useState('');
 
+  const handleClose = useCallback(() => {
+    setErrorMsg('');
+    setDownloadingId(null);
+    closeResumeModal();
+  }, [closeResumeModal]);
+
   useEffect(() => {
-    if (!isOpen) {
-      setErrorMsg('');
-      setDownloadingId(null);
-      return;
-    }
+    if (!isOpen) return;
 
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
-        closeResumeModal();
+        handleClose();
       }
     };
 
@@ -30,7 +34,7 @@ export default function ResumeModal() {
       document.removeEventListener('keydown', handleKeyDown);
       document.body.style.overflow = originalOverflow;
     };
-  }, [isOpen, closeResumeModal]);
+  }, [isOpen, handleClose]);
 
   const handleDownload = async (resumeOption) => {
     setErrorMsg('');
@@ -57,7 +61,7 @@ export default function ResumeModal() {
       link.click();
       link.remove();
       window.URL.revokeObjectURL(blobUrl);
-    } catch (err) {
+    } catch {
       setErrorMsg(
         `Unable to download ${resumeOption.title} right now. Please try again later.`
       );
@@ -86,7 +90,7 @@ export default function ResumeModal() {
         >
           {/* Backdrop */}
           <div
-            onClick={closeResumeModal}
+            onClick={handleClose}
             className="absolute inset-0 bg-black/70 backdrop-blur-sm"
           />
 
@@ -117,7 +121,7 @@ export default function ResumeModal() {
 
               <button
                 type="button"
-                onClick={closeResumeModal}
+                onClick={handleClose}
                 aria-label="Close resume selector"
                 className="p-2 rounded-chip bg-dark-900 border border-border text-text-secondary hover:text-text-primary hover:border-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors"
               >

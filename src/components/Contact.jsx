@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import {
@@ -155,6 +157,7 @@ export default function Contact() {
                     type="text"
                     name="name"
                     required
+                    maxLength={100}
                     value={formData.name}
                     onChange={handleChange}
                     placeholder="Enter your name"
@@ -180,6 +183,7 @@ export default function Contact() {
                     type="email"
                     name="email"
                     required
+                    maxLength={254}
                     value={formData.email}
                     onChange={handleChange}
                     placeholder="Enter your email address"
@@ -206,6 +210,7 @@ export default function Contact() {
                   name="question"
                   required
                   rows={5}
+                  maxLength={5000}
                   value={formData.question}
                   onChange={handleChange}
                   placeholder="What would you like to ask me?"

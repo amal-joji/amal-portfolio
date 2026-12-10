@@ -1,4 +1,7 @@
+'use client';
+
 import React, { useRef } from 'react';
+import Image from 'next/image';
 import {
   motion,
   useScroll,
@@ -86,8 +89,8 @@ function KineticLine({ line, scrollYProgress, prefersReducedMotion }) {
         <span className="relative inline-block">
           {/* Muted base layer */}
           <motion.span
-            className="block"
-            style={{ opacity, color: 'var(--hero-muted)' }}
+            className="block text-text-primary"
+            style={{ opacity }}
           >
             {line.text}
           </motion.span>
@@ -222,10 +225,13 @@ export default function Hero() {
                 {/* Softly rounded rectangular portrait frame */}
                 <div className="relative rounded-media overflow-hidden border border-border-light bg-dark-800 p-1.5 shadow-2xl transition-colors duration-300 group-hover:border-accent/60">
                   <div className="relative rounded-inner overflow-hidden aspect-[3/4] bg-dark-700">
-                    <img
+                    <Image
                       src={profile.profileImage}
                       alt="Amal Joji — Software Engineer & AI Engineer"
-                      className="w-full h-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                      fill
+                      priority
+                      sizes="(max-width: 640px) 230px, (max-width: 1024px) 290px, 340px"
+                      className="object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                     />
                     {/* Subtle bottom vignette in dark mode only for integration */}
                     <div

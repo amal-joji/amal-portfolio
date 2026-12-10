@@ -1,3 +1,5 @@
+'use client';
+
 import React from 'react';
 import { Github, Linkedin, Mail, ArrowUp } from 'lucide-react';
 import { profile } from '../data/profile';
@@ -67,11 +69,11 @@ export default function Footer() {
 
         {/* Bottom copyright line */}
         <div className="pt-8 border-t border-border/50 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs font-mono text-text-muted">
-          <p>
+          <p suppressHydrationWarning>
             &copy; {new Date().getFullYear()} Amal Joji. All rights reserved.
           </p>
           <p>
-            SRM Institute of Science and Technology &bull; B.Tech CSE '27
+            SRM Institute of Science and Technology &bull; B.Tech CSE &apos;27
           </p>
         </div>
       </div>
